@@ -26,6 +26,7 @@
                                 <th class="p-4 font-medium w-20">#</th>
                                 <th class="p-4 font-medium">الصورة</th>
                                 <th class="p-4 font-medium">العنوان</th>
+                                <th class="p-4 font-medium">الفرع</th>
                                 <th class="p-4 font-medium">الأسعار</th>
                                 <th class="p-4 font-medium">مدة العرض</th>
                                 <th class="p-4 font-medium">الحالة</th>
@@ -49,6 +50,21 @@
 
                                 <td class="p-4 font-bold text-gray-900 max-w-xs truncate">{{ $item->title }}</td>
 
+                                <!-- ✅ الفرع -->
+                                <td class="p-4">
+                                    @if($item->branch)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#135158]/10 text-[#135158] border border-[#135158]/20">
+                                        <i class="fa-solid fa-location-dot text-[10px]"></i>
+                                        {{ $item->branch->name }}
+                                    </span>
+                                    @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500 border border-gray-200">
+                                        <i class="fa-solid fa-globe text-[10px]"></i>
+                                        جميع الفروع
+                                    </span>
+                                    @endif
+                                </td>
+
                                 <!-- الأسعار -->
                                 <td class="p-4">
                                     <div class="flex items-center gap-2">
@@ -66,7 +82,7 @@
                                     <div>{{ \Carbon\Carbon::parse($item->end_date)->format('Y/m/d') }}</div>
                                 </td>
 
-                                <!-- الحالة (مفعل / منتهي / قادم) -->
+                                <!-- الحالة -->
                                 <td class="p-4">
                                     @php $now = \Carbon\Carbon::today(); @endphp
                                     @if($now->between($item->start_date, $item->end_date))
@@ -100,7 +116,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" class="p-12 text-center border-0">
+                                <td colspan="8" class="p-12 text-center border-0">
                                     <div class="flex flex-col items-center gap-3">
                                         <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
                                             <i class="fa-solid fa-tag text-2xl text-gray-300"></i>

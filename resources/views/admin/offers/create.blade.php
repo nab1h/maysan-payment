@@ -30,6 +30,18 @@
                         <input type="text" name="title" id="title" value="{{ old('title') }}" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#135158]/20 focus:border-[#135158] transition" placeholder="مثال: خصم 30% على جلسات البشرة">
                     </div>
 
+                    <!-- ✅ الفرع -->
+                    <div class="mb-5">
+                        <label for="branch_id" class="block text-sm font-semibold text-gray-700 mb-2">الفرع</label>
+                        <select name="branch_id" id="branch_id" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#135158]/20 focus:border-[#135158] transition bg-white">
+                            <option value="">جميع الفروع</option>
+                            @foreach($branches as $branch)
+                            <option value="{{ $branch->id }}" {{ old('branch_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-2 text-xs text-gray-400">اختاري فرع معين أو اتركيه "جميع الفروع" لعرضه في كل الفروع</p>
+                    </div>
+
                     <!-- الأسعار -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
                         <div>

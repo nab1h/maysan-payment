@@ -198,8 +198,8 @@
         <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
             <p class="text-white/40 text-sm">© {{ date('Y') }} {{ $setting->site_name ?? 'جلو كلينك' }}. جميع الحقوق محفوظة</p>
             <div class="flex gap-6">
-                <a href="#" class="text-white/40 hover:text-white/70 text-sm transition-colors">سياسة الخصوصية</a>
-                <a href="#" class="text-white/40 hover:text-white/70 text-sm transition-colors">الشروط والأحكام</a>
+                <a href="{{ route('privcy') }}" class="text-white/40 hover:text-white/70 text-sm transition-colors">سياسة الخصوصية</a>
+                <a href="{{ route('terms') }}" class="text-white/40 hover:text-white/70 text-sm transition-colors">الشروط والأحكام</a>
             </div>
         </div>
     </div>

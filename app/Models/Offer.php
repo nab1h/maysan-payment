@@ -9,7 +9,7 @@ class Offer extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'img', 'price', 'old_price', 'start_date', 'end_date'];
+    protected $fillable = ['branch_id','title', 'img', 'price', 'old_price', 'start_date', 'end_date'];
 
     protected $casts = [
         'start_date' => 'date',
@@ -17,4 +17,9 @@ class Offer extends Model
         'price' => 'decimal:2',
         'old_price' => 'decimal:2',
     ];
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class);
+    }
 }

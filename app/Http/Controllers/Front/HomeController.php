@@ -29,4 +29,14 @@ class HomeController extends Controller
         $latestArticles = Article::with('department')->latest()->take(3)->get();
         return view('home',compact('setting', 'latestArticles', 'stats', 'content', 'faqs',  'heroVideo', 'heroImage', 'galleryImages', 'testimonials'));
     }
+
+    public function terms()
+    {
+        return view('pages.terms');
+    }
+
+    public function privcy()
+    {
+        return view('pages.privcy');
+    }
 }

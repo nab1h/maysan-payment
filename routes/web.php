@@ -34,6 +34,8 @@ use App\Http\Controllers\Admin\HomeContentController;
 
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
+Route::get('/privcy', [HomeController::class, 'privcy'])->name('privcy');
 Route::get('/about', [AboutController::class, 'index'])->name('about.index');
 Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
 Route::get('/reviews', [ReviewsController::class, 'index'])->name('reviews.index');
