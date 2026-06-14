@@ -56,28 +56,6 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                            <!-- القسم -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">القسم</label>
-                                <select name="department_id" id="departmentSelect" class="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#135158] transition text-sm">
-                                    <option value="">اختاري القسم</option>
-                                    @foreach($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- الخدمة (ديناميكي حسب القسم) -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">الخدمة</label>
-                                <select name="service_id" id="serviceSelect" class="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#135158] transition text-sm">
-                                    <option value="">اختاري القسم أولاً</option>
-                                    @foreach($services as $service)
-                                    <option value="{{ $service->id }}" data-department="{{ $service->department_id }}" class="service-option">{{ $service->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
                             <!-- المدينة -->
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">المدينة</label>
@@ -96,6 +74,28 @@
                                     <option value="">اختاري المدينة أولاً</option>
                                     @foreach($branches as $branch)
                                     <option value="{{ $branch->id }}" data-location="{{ $branch->location_id }}" class="branch-option">{{ $branch->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- القسم (ديناميكي حسب الفرع) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">القسم</label>
+                                <select name="department_id" id="departmentSelect" class="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#135158] transition text-sm">
+                                    <option value="">اختاري الفرع أولاً</option>
+                                    @foreach($departments as $department)
+                                    <option value="{{ $department->id }}" data-branches="{{ $department->branches->pluck('id')->implode(',') }}" class="department-option">{{ $department->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- الخدمة (ديناميكي حسب القسم) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">الخدمة</label>
+                                <select name="service_id" id="serviceSelect" class="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#135158] transition text-sm">
+                                    <option value="">اختاري القسم أولاً</option>
+                                    @foreach($services as $service)
+                                    <option value="{{ $service->id }}" data-department="{{ $service->department_id }}" class="service-option">{{ $service->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -296,7 +296,6 @@
     </div>
 </div>
 
-<!-- كود الجافاسكريبت -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // ===== العناصر الأساسية =====
@@ -314,10 +313,10 @@
         const thankYouMsg = document.getElementById('thankYouMsg');
 
         // ===== عناصر القوائم =====
-        const departmentSelect = document.getElementById('departmentSelect');
-        const serviceSelect = document.getElementById('serviceSelect');
         const locationSelect = document.getElementById('locationSelect');
         const branchSelect = document.getElementById('branchSelect');
+        const departmentSelect = document.getElementById('departmentSelect');
+        const serviceSelect = document.getElementById('serviceSelect');
         const doctorSelect = document.getElementById('doctorSelect');
         const doctorSelectWrapper = document.getElementById('doctorSelectWrapper');
         const offerSelect = document.getElementById('offerSelect');
@@ -337,10 +336,11 @@
         let selectedOfferData = null;
 
         // ===================================================
-        // ✅ تخزين الخيارات في مصفوفات (لحل مشكلة متصفح Chrome)
+        // ✅ تخزين الخيارات في مصفوفات
         // ===================================================
-        const allServices = Array.from(document.querySelectorAll('.service-option'));
         const allBranches = Array.from(document.querySelectorAll('.branch-option'));
+        const allDepartments = Array.from(document.querySelectorAll('.department-option'));
+        const allServices = Array.from(document.querySelectorAll('.service-option'));
         const allDoctors = Array.from(document.querySelectorAll('.doctor-option'));
         const allOffers = Array.from(document.querySelectorAll('.offer-option'));
 
@@ -354,12 +354,13 @@
             });
         }
 
-        // ===== تغيير القسم → فلترة الخدمات =====
-        departmentSelect.addEventListener('change', function() {
-            const val = this.value;
-            const defaultText = val ? 'اختاري الخدمة' : 'اختاري القسم أولاً';
-            populateSelect(serviceSelect, allServices, 'department', val, defaultText);
-        });
+        // ===================================================
+        // ✅ تفريغ القوائم الديناميكية فور تحميل الصفحة
+        // ===================================================
+        departmentSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+        serviceSelect.innerHTML = '<option value="">اختاري القسم أولاً</option>';
+        doctorSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+        offerSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
 
         // ===== تغيير المدينة → فلترة الفروع =====
         locationSelect.addEventListener('change', function() {
@@ -367,22 +368,55 @@
             const defaultText = val ? 'اختاري الفرع' : 'اختاري المدينة أولاً';
             populateSelect(branchSelect, allBranches, 'location', val, defaultText);
 
+            departmentSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+            serviceSelect.innerHTML = '<option value="">اختاري القسم أولاً</option>';
             doctorSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
             offerSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
             hideOfferCard();
         });
 
-        // ===== تغيير الفرع → فلترة الدكاترة والعروض =====
+        // ===== تغيير الفرع → فلترة الأقسام والأطباء والعروض =====
         branchSelect.addEventListener('change', function() {
-            const val = this.value;
+            const branchId = this.value;
 
-            const doctorDefaultText = val ? 'اختاري الطبيب' : 'اختاري الفرع أولاً';
-            populateSelect(doctorSelect, allDoctors, 'branch', val, doctorDefaultText);
+            if (branchId) {
+                // 1. فلترة الأقسام (بناءً على الـ data-branches)
+                departmentSelect.innerHTML = '<option value="">اختاري القسم</option>';
+                allDepartments.forEach(function(opt) {
+                    const branchesAttr = opt.getAttribute('data-branches');
+                    if (branchesAttr) {
+                        // تحويل النص لمصفوفة وإزالة المسافات إن وجدت
+                        const branchIds = branchesAttr.split(',').map(id => id.trim());
+                        // التأكد من أن رقم الفرع الحالي موجود داخل المصفوفة
+                        if (branchIds.includes(String(branchId))) {
+                            departmentSelect.appendChild(opt.cloneNode(true));
+                        }
+                    }
+                });
 
-            const offerDefaultText = val ? 'بدون عرض — حجز عادي' : 'اختاري الفرع أولاً';
-            populateSelect(offerSelect, allOffers, 'branch', val, offerDefaultText);
+                // 2. فلترة الأطباء
+                const doctorDefaultText = 'اختاري الطبيب';
+                populateSelect(doctorSelect, allDoctors, 'branch', branchId, doctorDefaultText);
 
+                // 3. فلترة العروض
+                const offerDefaultText = 'بدون عرض — حجز عادي';
+                populateSelect(offerSelect, allOffers, 'branch', branchId, offerDefaultText);
+
+            } else {
+                departmentSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+                doctorSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+                offerSelect.innerHTML = '<option value="">اختاري الفرع أولاً</option>';
+            }
+
+            serviceSelect.innerHTML = '<option value="">اختاري القسم أولاً</option>';
             hideOfferCard();
+        });
+
+        // ===== تغيير القسم → فلترة الخدمات =====
+        departmentSelect.addEventListener('change', function() {
+            const val = this.value;
+            const defaultText = val ? 'اختاري الخدمة' : 'اختاري القسم أولاً';
+            populateSelect(serviceSelect, allServices, 'department', val, defaultText);
         });
 
         // ===================================================
@@ -393,11 +427,11 @@
             radio.addEventListener('change', function() {
                 if (this.value === 'yes') {
                     doctorSelectWrapper.classList.remove('hidden');
-                    doctorSelect.setAttribute('required', 'required'); // جعل الاختيار مطلوب عند إظهاره
+                    doctorSelect.setAttribute('required', 'required');
                 } else {
                     doctorSelectWrapper.classList.add('hidden');
-                    doctorSelect.removeAttribute('required'); // إزالة الطلب عند الإخفاء
-                    doctorSelect.value = ''; // تصفير الاختيار
+                    doctorSelect.removeAttribute('required');
+                    doctorSelect.value = '';
                 }
             });
         });
@@ -537,13 +571,11 @@
         form.addEventListener('submit', function(e) {
             e.preventDefault();
 
-            // ضمان عدم إرسال doctor_id إذا كان الحقل مخفياً
             const hasPreferredDoctor = document.querySelector('input[name="has_preferred_doctor"]:checked').value;
             if (hasPreferredDoctor === 'no') {
                 doctorSelect.value = '';
             }
 
-            // إذا كان الدفع إلكتروني، وجّه للدالة المخصصة
             if (selectedOfferData && document.querySelector('input[name="payment_method_type"]:checked')?.value === 'online') {
                 handleOnlinePayment();
                 return;
@@ -600,7 +632,7 @@
         function resetForm() {
             form.reset();
             hideOfferCard();
-            doctorSelectWrapper.classList.add('hidden'); // إخفاء قائمة الأطباء عند إعادة التعيين
+            doctorSelectWrapper.classList.add('hidden');
             successActions.classList.remove('hidden');
             thankYouMsg.classList.add('hidden');
             toggleLoading(submitBtn, false, 'تأكيد الحجز', submitSpinner, submitText);

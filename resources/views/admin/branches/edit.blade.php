@@ -56,6 +56,25 @@
                         </div>
                     </div>
 
+                    <!-- ===== الأقسام المتاحة في الفرع ===== -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fa-solid fa-layer-group ml-1 text-[#135158]"></i> الأقسام المتاحة في هذا الفرع
+                        </label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-1 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            @foreach($departments as $department)
+                            <label class="flex items-center gap-2 p-2 rounded-md hover:bg-gray-100 cursor-pointer transition">
+                                <input type="checkbox" name="departments[]" value="{{ $department->id }}"
+                                    class="w-4 h-4 text-[#135158] bg-gray-100 border-gray-300 rounded focus:ring-[#135158] focus:ring-2"
+                                    {{ in_array($department->id, old('departments', $branchDepartments)) ? 'checked' : '' }}>
+                                <span class="text-sm text-gray-700">{{ $department->name }}</span>
+                            </label>
+                            @endforeach
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">يمكنك اختيار قسم واحد أو أكثر متوفر في هذا الفرع.</p>
+                    </div>
+                    <!-- ===== نهاية الأقسام ===== -->
+
                     <div class="mt-5">
                         <label for="address" class="block text-sm font-semibold text-gray-700 mb-2">العنوان التفصيلي <span class="text-red-500">*</span></label>
                         <textarea name="address" id="address" rows="2" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#135158]/20 focus:border-[#135158] transition resize-none">{{ old('address', $branch->address) }}</textarea>

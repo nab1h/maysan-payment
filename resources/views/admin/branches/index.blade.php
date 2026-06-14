@@ -33,6 +33,7 @@
                                 <th class="p-4 font-medium">الصورة</th>
                                 <th class="p-4 font-medium">اسم الفرع</th>
                                 <th class="p-4 font-medium">المكان</th>
+                                <th class="p-4 font-medium">الأقسام المتاحة</th> <!-- تمت إضافة هذا العمود -->
                                 <th class="p-4 font-medium">الهاتف</th>
                                 <th class="p-4 font-medium">العنوان</th>
                                 <th class="p-4 font-medium text-center">الإجراءات</th>
@@ -61,6 +62,20 @@
                                     </span>
                                 </td>
 
+                                <!-- عمود الأقسام الجديد -->
+                                <td class="p-4">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        @foreach($item->departments as $dept)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#d4a853]/10 text-[#d4a853] border border-[#d4a853]/20">
+                                            {{ $dept->name }}
+                                        </span>
+                                        @endforeach
+                                        @if($item->departments->isEmpty())
+                                        <span class="text-xs text-gray-400 italic">لا توجد أقسام</span>
+                                        @endif
+                                    </div>
+                                </td>
+
                                 <td class="p-4 text-gray-600 font-mono text-xs" dir="ltr">{{ $item->phone }}</td>
 
                                 <td class="p-4 text-gray-500 max-w-xs">
@@ -83,7 +98,8 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" class="p-12 text-center border-0">
+                                <!-- تم تغيير colspan إلى 8 لاستيعاب العمود الجديد -->
+                                <td colspan="8" class="p-12 text-center border-0">
                                     <div class="flex flex-col items-center gap-3">
                                         <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
                                             <i class="fa-solid fa-building text-2xl text-gray-300"></i>
